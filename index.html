@@ -177,6 +177,18 @@
         #screen-paket.active { display: flex; flex-direction: column; }
         #screen-paket .card-container { padding-bottom: 20px; }
         #screen-paket .bottom-nav { margin-top: auto; }
+
+        /* ===== LUPA NISN ===== */
+        .lupa-link { display: block; width: 100%; margin-top: 12px; padding: 10px; background: none; border: 0; color: #1d5fd6; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+        .lupa-panel { margin-top: 6px; padding: 16px 14px 14px; border: 1.5px solid #cbd5e1; border-radius: 16px; background: #f8faff; }
+        .lupa-judul { font-size: 15px; font-weight: 700; color: #0b2f7a; margin-bottom: 4px; }
+        .lupa-ket { font-size: 12.5px; color: #64748b; line-height: 1.5; margin-bottom: 14px; }
+        .lupa-hasil { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; text-align: center; }
+        .lupa-hasil:empty { display: none; }
+        .lupa-hasil.gagal { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-weight: 600; }
+        .lupa-hasil.ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .lupa-hasil .lupa-nisn { display: block; margin: 6px 0 12px; font-size: 24px; font-weight: 700; letter-spacing: 1px; color: #0f172a; user-select: all; }
+        .lupa-hasil a { color: inherit; text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -215,6 +227,20 @@
             </div>
             <div id="login-error" style="display:none; background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; border-radius:10px; padding:10px 12px; font-size:13px; margin-bottom:14px; text-align:left;"></div>
             <button class="btn-primary" id="btn-login" onclick="handleLogin()">Masuk ›</button>
+
+            <div id="lupa-wrap">
+                <button type="button" class="lupa-link" id="lupaToggle" aria-expanded="false" aria-controls="lupaPanel">Lupa NISN?</button>
+                <div class="lupa-panel" id="lupaPanel" hidden>
+                    <p class="lupa-judul">Cari NISN Kamu</p>
+                    <p class="lupa-ket">Ketik <b>nama lengkap</b> kamu sampai selesai (huruf besar/kecil bebas), lalu klik Cari NISN.</p>
+                    <div class="inp">
+                        <svg class="ic"><use href="#i-user"/></svg>
+                        <input type="text" id="lupaNama" placeholder="Contoh: Budi Santoso" maxlength="100" autocomplete="off" autocapitalize="words" aria-label="Nama lengkap">
+                    </div>
+                    <button type="button" class="btn-primary" id="lupaCari">Cari NISN</button>
+                    <div class="lupa-hasil" id="lupaHasil" role="status" aria-live="polite"></div>
+                </div>
+            </div>
         </div>
         <img class="wave-bawah" src="wave-bawah.png" alt="">
     </div>
@@ -1419,6 +1445,135 @@
             tampilkanPilihan();
         }
     }
+</script>
+
+<script>
+    // =========================================================================
+    // LUPA NISN: cari NISN lewat nama lengkap (fungsi Supabase cari_nisn)
+    // Berdiri sendiri; hanya tampil di tab Login Siswa. Logika login tidak diubah.
+    // =========================================================================
+    (function () {
+        var NOMOR_WA = '6282321291933';
+        var MAKS_GAGAL = 5;
+        var JEDA_MS = 60000;
+        var gagal = 0, kunciSampai = 0, sibuk = false;
+
+        function el(id) { return document.getElementById(id); }
+        var wrap = el('lupa-wrap'), toggle = el('lupaToggle'), panel = el('lupaPanel');
+        var inNama = el('lupaNama'), btnCari = el('lupaCari'), hasil = el('lupaHasil');
+        if (!wrap || !toggle || !panel) { return; }
+
+        function kosongkanHasil() { hasil.className = 'lupa-hasil'; hasil.textContent = ''; }
+
+        function tampilGagal(teks, denganWA) {
+            hasil.className = 'lupa-hasil gagal';
+            hasil.textContent = teks;
+            if (denganWA) {
+                hasil.appendChild(document.createElement('br'));
+                var a = document.createElement('a');
+                a.href = 'https://wa.me/' + NOMOR_WA;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.textContent = 'Hubungi admin via WhatsApp';
+                hasil.appendChild(a);
+            }
+        }
+
+        function tampilBerhasil(nama, nisn) {
+            hasil.className = 'lupa-hasil ok';
+            hasil.textContent = '';
+            var sapa = document.createElement('span');
+            sapa.textContent = 'Halo, ' + nama + '. NISN kamu:';
+            hasil.appendChild(sapa);
+            var angka = document.createElement('span');
+            angka.className = 'lupa-nisn';
+            angka.textContent = nisn;
+            hasil.appendChild(angka);
+            var pakai = document.createElement('button');
+            pakai.type = 'button';
+            pakai.className = 'btn-primary';
+            pakai.textContent = 'Pakai NISN ini →';
+            pakai.addEventListener('click', function () {
+                var kolom = el('nisn');
+                if (kolom) { kolom.value = nisn; }
+                panel.hidden = true;
+                toggle.setAttribute('aria-expanded', 'false');
+                if (kolom) { kolom.focus(); }
+            });
+            hasil.appendChild(pakai);
+        }
+
+        toggle.addEventListener('click', function () {
+            var buka = panel.hidden;
+            panel.hidden = !buka;
+            toggle.setAttribute('aria-expanded', buka ? 'true' : 'false');
+            if (buka) { inNama.focus(); }
+        });
+
+        async function cari() {
+            if (sibuk) { return; }
+            var sekarang = Date.now();
+            if (sekarang < kunciSampai) {
+                var detik = Math.ceil((kunciSampai - sekarang) / 1000);
+                tampilGagal('Terlalu banyak percobaan. Coba lagi dalam ' + detik + ' detik.', true);
+                return;
+            }
+            var nama = inNama.value.trim().replace(/\s+/g, ' ');
+            if (nama.length < 5) {
+                tampilGagal('Ketik nama lengkap kamu sampai selesai.', false);
+                return;
+            }
+            sibuk = true;
+            btnCari.disabled = true;
+            btnCari.textContent = 'Mencari...';
+            kosongkanHasil();
+            try {
+                var res = await supabaseClient.rpc('cari_nisn', { p_nama: nama });
+                if (res.error) { throw res.error; }
+                if (res.data && res.data.length > 0) {
+                    gagal = 0;
+                    tampilBerhasil(res.data[0].nama, res.data[0].nisn);
+                } else {
+                    gagal++;
+                    if (gagal >= MAKS_GAGAL) {
+                        gagal = 0;
+                        kunciSampai = Date.now() + JEDA_MS;
+                        tampilGagal('Data belum ditemukan setelah beberapa kali mencoba. Tunggu 1 menit atau hubungi admin.', true);
+                    } else {
+                        tampilGagal('Data tidak ditemukan. Periksa penulisan nama lengkap kamu. Jika tetap gagal, hubungi admin.', true);
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                tampilGagal('Terjadi kesalahan saat menghubungkan ke server. Coba lagi sebentar lagi.', false);
+            } finally {
+                sibuk = false;
+                btnCari.disabled = false;
+                btnCari.textContent = 'Cari NISN';
+            }
+        }
+
+        btnCari.addEventListener('click', cari);
+        inNama.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); cari(); }
+        });
+
+        // Sembunyikan "Lupa NISN?" saat tab Login Admin aktif (tanpa mengubah setModeLogin asli)
+        var asli = window.setModeLogin;
+        if (typeof asli === 'function') {
+            window.setModeLogin = function (m) {
+                asli(m);
+                var adm = (m === 'admin');
+                wrap.style.display = adm ? 'none' : '';
+                if (adm) {
+                    panel.hidden = true;
+                    toggle.setAttribute('aria-expanded', 'false');
+                    inNama.value = '';
+                    kosongkanHasil();
+                }
+            };
+        }
+    })();
 </script>
 
 </body>
