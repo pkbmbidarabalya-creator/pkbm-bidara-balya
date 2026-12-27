@@ -30,6 +30,8 @@
         '.pp-sampul span{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;opacity:.85}' +
         '.pp-buku:hover .pp-sampul,.pp-buku:active .pp-sampul{transform:translateY(-3px)}' +
         '.pp-buku:focus-visible .pp-sampul{outline:3px solid #fbbf24;outline-offset:2px}' +
+        '.pp-sampul.bergambar{position:relative}' +
+        '.pp-sampul img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
         '.pp-penulis{margin-top:8px;font-size:11.5px;font-weight:600;color:#0f172a}' +
         '.pp-desk{font-size:11px;color:#64748b;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
         '.pp-tab{display:flex;background:#e8eef7;border-radius:30px;padding:4px;margin-bottom:12px}' +
@@ -155,6 +157,16 @@
             sampul.style.background = warnaUntuk(b.kategori);
             sampul.appendChild(el('b', '', b.judul));
             sampul.appendChild(el('span', '', b.kategori));
+            // Sampul asli (opsional): nama file "sampul-....webp" di GitHub atau tautan https
+            if (b.sampul && /^(https:\/\/|sampul-[\w-]+\.(webp|jpg|jpeg|png)$)/i.test(b.sampul)) {
+                var img = new Image();
+                img.loading = 'lazy';   // baru diunduh saat hampir terlihat
+                img.alt = b.judul;
+                img.onerror = function () { this.remove(); };   // gagal: tetap sampul warna
+                img.src = b.sampul;
+                sampul.classList.add('bergambar');
+                sampul.appendChild(img);
+            }
             a.appendChild(sampul);
             if (b.penulis) a.appendChild(el('div', 'pp-penulis', b.penulis));
             if (b.deskripsi) a.appendChild(el('div', 'pp-desk', b.deskripsi));

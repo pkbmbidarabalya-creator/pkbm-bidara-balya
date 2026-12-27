@@ -172,7 +172,7 @@
         @media (max-width: 480px) {
             .app-container { zoom: 0.9; width: calc(100% / 0.9); min-height: calc(100vh / 0.9); }
             .screen.active { min-height: calc(100vh / 0.9); }
-            #screen-login > img[src="hero-login.jpg"] { height: clamp(320px, 60vh, 500px); object-fit: cover; object-position: top; -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
+            #screen-login > img[src="hero-login.webp"] { height: clamp(320px, 60vh, 500px); object-fit: cover; object-position: top; -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
         }
         #screen-paket.active { display: flex; flex-direction: column; }
         #screen-paket .card-container { padding-bottom: 20px; }
@@ -208,7 +208,7 @@
 
     <!-- LOGIN: tab Siswa (NISN) / Admin (kode) -->
     <div id="screen-login" class="screen active" style="background: linear-gradient(#e6f1fe, #f3f9ff);">
-        <img src="hero-login.jpg" alt="Portal Pembelajaran" style="width:100%; display:block;">
+        <img src="hero-login.webp" alt="Portal Pembelajaran" style="width:100%; display:block;">
         <div style="padding: 6px 24px 24px;">
             <div style="text-align:center; margin: 0 0 16px;">
                 <p style="font-size:13px; color:#475569;">Selamat datang di</p>
@@ -242,21 +242,21 @@
                 </div>
             </div>
         </div>
-        <img class="wave-bawah" src="wave-bawah.png" alt="">
+        <img class="wave-bawah" src="wave-bawah.webp" alt="">
     </div>
 
     <!-- 3. MENU UTAMA (PAKET A, B, C) -->
     <div id="screen-paket" class="screen">
-        <div class="topbar"><img src="logo.png" alt="">Portal Pembelajaran</div>
+        <div class="topbar"><img src="logo.webp" alt="">Portal Pembelajaran</div>
 
         <!-- Banner Profil Siswa -->
         <div class="user-banner">
-            <img class="avatar-img" src="avatar.png" alt="">
+            <img class="avatar-img" src="avatar.webp" alt="">
             <div class="user-info">
                 <h4 id="display-name">Nama Siswa</h4>
                 <p id="display-status">Status: Siswa Aktif</p>
             </div>
-            <img class="banner-art" src="banner-art.png" alt="">
+            <img class="banner-art" src="banner-art.webp" alt="">
         </div>
 
         <div class="card-container">
@@ -265,9 +265,9 @@
                     <!-- MENU TUGAS DISEMBUNYIKAN (hapus tanda komentar ini untuk menampilkan lagi)
                     <div class="menu-card m-tugas" onclick="showTab('tugas')"><img src="icon-tugas.png" alt=""><b>Tugas</b><small>Lihat dan kerjakan tugas dari pendidik</small><span class="chev">›</span></div>
                     -->
-                    <div class="menu-card m-belajar" onclick="showTab('pembelajaran')"><img src="icon-belajar.png" alt=""><b>Pembelajaran Interaktif</b><small>Rangkuman dan latihan soal</small><span class="chev">›</span></div>
+                    <div class="menu-card m-belajar" onclick="showTab('pembelajaran')"><img src="icon-belajar.webp" alt=""><b>Pembelajaran Interaktif</b><small>Rangkuman dan latihan soal</small><span class="chev">›</span></div>
                     <div class="menu-card m-perpus" onclick="showTab('perpustakaan')"><svg class="perpus-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-.8 3 15.5-3.5.8z"/></svg><b>Perpustakaan</b><small>E-Modul dan buku bacaan</small><span class="chev">›</span></div>
-                    <div id="menu-absen" class="menu-card m-absen" onclick="showTab('absen')"><img src="icon-absen.png" alt=""><div><b>Absen</b><small>Lakukan presensi kehadiran</small></div><span class="chev">›</span></div>
+                    <div id="menu-absen" class="menu-card m-absen" onclick="showTab('absen')"><img src="icon-absen.webp" alt=""><div><b>Absen</b><small>Lakukan presensi kehadiran</small></div><span class="chev">›</span></div>
                 </div>
                 <div class="info-box">
                     <div class="info-head">📢 Pengumuman</div>
@@ -1524,6 +1524,6 @@
     })();
 </script>
 
-<script src="perpustakaan.js?v=3"></script>
+<script src="perpustakaan.js?v=4"></script>
 </body>
 </html>
