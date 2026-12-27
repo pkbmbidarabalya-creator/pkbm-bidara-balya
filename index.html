@@ -265,7 +265,8 @@
                     <!-- MENU TUGAS DISEMBUNYIKAN (hapus tanda komentar ini untuk menampilkan lagi)
                     <div class="menu-card m-tugas" onclick="showTab('tugas')"><img src="icon-tugas.png" alt=""><b>Tugas</b><small>Lihat dan kerjakan tugas dari pendidik</small><span class="chev">›</span></div>
                     -->
-                    <div class="menu-card m-belajar" onclick="showTab('pembelajaran')"><img src="icon-belajar.png" alt=""><b>Pembelajaran</b><small>Akses materi dan modul pembelajaran</small><span class="chev">›</span></div>
+                    <div class="menu-card m-belajar" onclick="showTab('pembelajaran')"><img src="icon-belajar.png" alt=""><b>Pembelajaran Interaktif</b><small>Rangkuman dan latihan soal</small><span class="chev">›</span></div>
+                    <div class="menu-card m-perpus" onclick="showTab('perpustakaan')"><svg class="perpus-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-.8 3 15.5-3.5.8z"/></svg><b>Perpustakaan</b><small>E-Modul dan buku bacaan</small><span class="chev">›</span></div>
                     <div id="menu-absen" class="menu-card m-absen" onclick="showTab('absen')"><img src="icon-absen.png" alt=""><div><b>Absen</b><small>Lakukan presensi kehadiran</small></div><span class="chev">›</span></div>
                 </div>
                 <div class="info-box">
@@ -291,6 +292,7 @@
             </div>
 
             </div>
+            <div id="tab-perpustakaan" class="tab" style="display:none;"></div>
             <div id="tab-pembelajaran" class="tab" style="display:none;">
             <p id="label-paket" style="font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 12px;">Paket Belajar Kamu:</p>
             <div id="akses-info" style="display: none; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-bottom: 16px;">Data paket atau kelas kamu belum lengkap. Silakan hubungi admin PKBM.</div>
@@ -326,6 +328,7 @@
             <button data-tab="tugas" onclick="showTab('tugas')"><svg class="ic"><use href="#i-clip"/></svg>Tugas</button>
             -->
             <button data-tab="pembelajaran" onclick="showTab('pembelajaran')"><svg class="ic"><use href="#i-book"/></svg>Pembelajaran</button>
+            <button data-tab="perpustakaan" onclick="showTab('perpustakaan')"><svg class="ic"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-.8 3 15.5-3.5.8z"/></svg>Pustaka</button>
             <button data-tab="absen" id="nav-absen" onclick="showTab('absen')"><svg class="ic"><use href="#i-cal"/></svg>Absen</button>
             <button onclick="handleLogout()"><svg class="ic"><use href="#i-out"/></svg>Keluar</button>
         </nav>
@@ -352,50 +355,11 @@
 
         <div style="margin-top: 20px;"></div>
 
-        <!-- PILIHAN UTAMA: 1. Modul PDF  2. Modul Interaktif -->
-        <div class="card-container" id="konten-pilihan">
-            <div class="paket-card paket-a" onclick="tampilkanSubKonten('pdf')">
-                <div class="paket-header">
-                    <div>
-                        <div class="paket-title" style="font-size:16px;">📂 1. Modul PDF</div>
-                        <div class="paket-sub">Materi lengkap di Google Drive</div>
-                    </div>
-                    <div style="font-size:20px; color:#cbd5e1;">›</div>
-                </div>
-            </div>
-            <div class="paket-card paket-c" onclick="tampilkanSubKonten('interaktif')">
-                <div class="paket-header">
-                    <div>
-                        <div class="paket-title" style="font-size:16px;">✨ 2. Modul Interaktif</div>
-                        <div class="paket-sub">Rangkuman & latihan soal per modul</div>
-                    </div>
-                    <div style="font-size:20px; color:#cbd5e1;">›</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- SUB 1: MODUL PDF / GOOGLE DRIVE -->
-        <div class="card-container" id="konten-pdf" style="display:none;">
-            <div class="main-drive-box">
-                <div class="main-drive-icon">📂</div>
-                <h3 style="font-size:16px; color:#0f172a; margin-bottom:6px;">Materi & Modul Pembelajaran</h3>
-                <p style="font-size:12px; color:#64748b; margin-bottom:20px;">Akses modul pelajaran di Folder Google Drive.</p>
-
-                <a id="link-drive-utama" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">
-                    Buka Google Drive Materi 🚀
-                </a>
-
-                <div class="drive-notice">
-                    ⚠️ <b>Tombol di atas tidak bisa dibuka?</b><br>
-                    Kalau portal ini kamu buka dari link WhatsApp/Instagram, tekan titik‑tiga (⋮) di pojok kanan atas layar HP, lalu pilih <b>"Buka di browser"</b>. Setelah itu tombol Drive akan berfungsi normal.
-                </div>
-            </div>
-        </div>
-
-        <!-- SUB 2: MODUL INTERAKTIF -->
-        <div class="card-container" id="konten-interaktif" style="display:none;">
+        <!-- PEMBELAJARAN INTERAKTIF (Modul PDF ada di Perpustakaan) -->
+        <div class="card-container" id="konten-interaktif">
+            <button class="btn-outline" style="margin-bottom: 14px;" onclick="bukaEModul()">📂 Modul PDF lengkap ada di Perpustakaan ›</button>
             <div class="kelas-box">
-                <div class="kelas-title">✨ Modul Interaktif</div>
+                <div class="kelas-title">✨ Pembelajaran Interaktif</div>
                 <div id="modul-container"></div>
             </div>
         </div>
@@ -946,12 +910,13 @@
         i.type = (i.type === 'password') ? 'text' : 'password';
     }
     function showTab(n) {
-        ['beranda', 'tugas', 'pembelajaran', 'absen'].forEach(function (t) {
+        ['beranda', 'tugas', 'pembelajaran', 'absen', 'perpustakaan'].forEach(function (t) {
             document.getElementById('tab-' + t).style.display = (t === n) ? 'block' : 'none';
         });
         document.querySelectorAll('.bottom-nav button[data-tab]').forEach(function (b) {
             b.classList.toggle('on', b.dataset.tab === n);
         });
+        if (n === 'perpustakaan' && window.muatPerpustakaan) window.muatPerpustakaan();
         window.scrollTo(0, 0);
     }
 
@@ -1405,7 +1370,7 @@
             drive: "https://drive.google.com"
         };
 
-        document.getElementById('link-drive-utama').href = data.drive;
+        kelasDilihat = parseInt(String(keySemester).replace('Kelas ', ''), 10);
 
         // Tampilkan daftar modul interaktif jika tersedia untuk kelas-semester ini
         const modulContainer = document.getElementById('modul-container');
@@ -1417,33 +1382,16 @@
             html += '</div>';
             modulContainer.innerHTML = html;
         } else {
-            modulContainer.innerHTML = '<div class="modul-empty-note">Belum ada modul interaktif untuk semester ini. Materi lengkap ada di Google Drive.</div>';
+            modulContainer.innerHTML = '<div class="modul-empty-note">Belum ada pembelajaran interaktif untuk semester ini. Modul PDF ada di Perpustakaan.</div>';
         }
 
-        tampilkanPilihan(); // selalu mulai dari layar pilihan tiap buka semester
         showScreen('screen-konten');
     }
 
-    // Navigasi di dalam screen-konten: pilihan -> (Modul PDF | Modul Interaktif) -> kembali ke pilihan
-    function tampilkanSubKonten(jenis) {
-        document.getElementById('konten-pilihan').style.display = 'none';
-        document.getElementById('konten-pdf').style.display = (jenis === 'pdf') ? 'block' : 'none';
-        document.getElementById('konten-interaktif').style.display = (jenis === 'interaktif') ? 'block' : 'none';
-    }
-
-    function tampilkanPilihan() {
-        document.getElementById('konten-pilihan').style.display = 'block';
-        document.getElementById('konten-pdf').style.display = 'none';
-        document.getElementById('konten-interaktif').style.display = 'none';
-    }
+    let kelasDilihat = 0; // kelas yang terakhir dibuka (dipakai tombol ke E-Modul)
 
     function kembaliDariKonten() {
-        const sedangDiPilihan = document.getElementById('konten-pilihan').style.display !== 'none';
-        if (sedangDiPilihan) {
-            showScreen('screen-kelas');
-        } else {
-            tampilkanPilihan();
-        }
+        showScreen('screen-kelas');
     }
 </script>
 
@@ -1576,5 +1524,6 @@
     })();
 </script>
 
+<script src="perpustakaan.js?v=3"></script>
 </body>
 </html>

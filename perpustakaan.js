@@ -1,5 +1,5 @@
 /* Perpustakaan Digital - PKBM Bidara Balya
-   E-Modul  : dibaca dari daftar databaseLink di index.html (tidak perlu disalin).
+   E-Modul  : folder PDF di Google Drive, tautannya dibaca dari databaseLink di index.html.
    Buku     : dari tabel Supabase "buku_perpustakaan".
    Siswa hanya melihat kelasnya sendiri (aksesKelas & aksesSemester dari index.html). */
 (function () {
@@ -36,10 +36,7 @@
         '.pp-tab button{flex:1;border:0;background:none;border-radius:30px;padding:8px;font-family:inherit;font-size:13px;font-weight:600;color:#64748b;cursor:pointer}' +
         '.pp-tab button.on{background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(15,23,42,.12)}' +
         '.pp-info{font-size:12px;color:#64748b;margin:-6px 0 12px}' +
-        '.pp-rak.modul{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}' +
-        '.pp-rak.modul .pp-sampul{padding:10px 8px 8px 13px}' +
-        '.pp-rak.modul .pp-sampul b{font-size:13px}' +
-        '.pp-rak.modul .pp-sampul span{font-size:9px;letter-spacing:.3px}' +
+        '.pp-catatan{font-size:11.5px;line-height:1.5;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;margin-top:18px}' +
         '.pp-kosong{grid-column:1/-1;font-size:13px;color:#64748b;text-align:center;padding:32px 8px}';
     document.head.appendChild(css);
 
@@ -52,9 +49,10 @@
         '<select id="pp-kelas" aria-label="Pilih kelas (admin)"></select></div>' +
         '<p id="pp-info" class="pp-info"></p>' +
         '<div class="pp-tab"><button type="button" id="pp-tab-modul">E-Modul</button><button type="button" id="pp-tab-buku">Buku Bacaan</button></div>' +
-        '<input id="pp-cari" class="pp-cari" type="search" placeholder="Cari judul atau mata pelajaran" aria-label="Cari">' +
+        '<input id="pp-cari" class="pp-cari" type="search" placeholder="Cari judul atau penulis" aria-label="Cari">' +
         '<div id="pp-chips" class="pp-chips"></div>' +
-        '<div id="pp-daftar" class="pp-rak" aria-live="polite"></div>';
+        '<div id="pp-daftar" class="pp-rak" aria-live="polite"></div>' +
+        '<p id="pp-catatan" class="pp-catatan">Tidak bisa dibuka dari WhatsApp atau Instagram? Tekan titik tiga (⋮), lalu pilih <b>Buka di browser</b>.</p>';
 
     var inCari = document.getElementById('pp-cari');
     var inKelas = document.getElementById('pp-kelas');
@@ -62,7 +60,7 @@
     var chips = document.getElementById('pp-chips');
     var daftar = document.getElementById('pp-daftar');
     var buku = [];
-    var mode = 'modul';
+    var mode = 'modul';   // 'modul' = E-Modul PDF, 'buku' = Buku Bacaan
     var kategori = '';
     var penggunaTerakhir;
 
@@ -79,17 +77,16 @@
         return angka <= 6 ? 'Paket A' : angka <= 9 ? 'Paket B' : 'Paket C';
     }
 
+    // Satu kartu per semester, membuka folder Drive kelas tersebut
     function daftarModul() {
         var angka = kelasAktif();
         var hasil = [];
         [1, 2].forEach(function (semester) {
             if (!angka || (!isAdmin && aksesSemester && semester !== aksesSemester)) return;
             var data = databaseLink['Kelas ' + angka + ' - Semester ' + semester];
-            ((data && data.modul) || []).forEach(function (m) {
-                var bagian = m.mapel.split(' - ');
-                var mapel = bagian.shift();
-                hasil.push({ judul: bagian.join(' - ') || mapel, kategori: mapel, link: m.link });
-            });
+            if (data && data.drive) {
+                hasil.push({ judul: 'Modul PDF Kelas ' + angka, kategori: 'Semester ' + semester, penulis: 'Buka Google Drive Materi ›', link: data.drive });
+            }
         });
         return hasil;
     }
@@ -140,7 +137,6 @@
             return (!kategori || b.kategori === kategori) &&
                 (!kata || (b.judul + ' ' + b.kategori + ' ' + (b.penulis || '')).toLowerCase().indexOf(kata) !== -1);
         });
-        daftar.className = modul ? 'pp-rak modul' : 'pp-rak';
         daftar.textContent = '';
         if (!hasil.length) {
             var pesan = semua.length ? 'Tidak ditemukan.'
@@ -173,7 +169,11 @@
         ['modul', 'buku'].forEach(function (m) {
             document.getElementById('pp-tab-' + m).classList.toggle('on', mode === m);
         });
-        gambarChips();
+        // Cari & kategori hanya dipakai di Buku Bacaan
+        var diBuku = mode === 'buku';
+        inCari.style.display = chips.style.display = diBuku ? '' : 'none';
+        document.getElementById('pp-catatan').style.display = diBuku ? 'none' : '';
+        if (diBuku) gambarChips();
         gambarDaftar();
     }
 
@@ -187,6 +187,16 @@
     });
     inCari.addEventListener('input', gambarDaftar);
     inKelas.addEventListener('change', gambarSemua);
+
+    // Dipakai tombol di halaman Pembelajaran Interaktif
+    window.bukaEModul = function () {
+        showScreen('screen-paket');
+        showTab('perpustakaan');
+        mode = 'modul';
+        kategori = '';
+        if (isAdmin && kelasDilihat) inKelas.value = kelasDilihat;
+        gambarSemua();
+    };
 
     // Dipanggil oleh showTab('perpustakaan')
     window.muatPerpustakaan = async function () {
